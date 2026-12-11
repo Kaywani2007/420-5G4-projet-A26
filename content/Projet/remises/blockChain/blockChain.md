@@ -39,3 +39,18 @@ Pour bien visualiser son fonctionnement, imagine un **grand cahier comptable** d
 1. **Les blocs (les pages du cahier) :** Chaque fois que des utilisateurs font des transactions, on les note sur une nouvelle page. Une fois que la page est pleine et validée par le réseau, on la ferme définitivement. Cette page s'appelle un **bloc**.
 2. **La chaîne (le lien cryptographique) :** Avant de fermer la page, on calcule son empreinte numérique unique (appelée un **hash**). Lorsqu'on commence la page suivante, on écrit tout en haut l'empreinte de la page précédente. Toutes les pages sont ainsi reliées chronologiquement : c'est la **chaîne**.
 3. **Les nœuds (les participants du réseau) :** Chaque ordinateur connecté au réseau (appelé un **nœud**) conserve une copie complète du cahier et reçoit automatiquement chaque nouvelle page ajoutée.
+
+---
+
+### Les 4 piliers qui rendent la blockchain unique
+
+* **1. L'immuabilité (Impossible de tricher dans le passé) :**
+  Chaque bloc contient l'empreinte cryptographique (**SHA-256**) du bloc précédent. Si un pirate modifie une seule virgule ou un seul chiffre dans un ancien bloc, l'empreinte de ce bloc change complètement (c'est *l'effet avalanche*). Résultat : le lien avec le bloc suivant est brisé, et toute la suite de la chaîne devient invalide.
+* **2. La décentralisation (Aucun point de défaillance unique) :**
+  Il n'y a pas de serveur central à pirater ou à éteindre. Même si des centaines d'ordinateurs se déconnectent, le reste du réseau continue de fonctionner normalement avec l'historique complet.
+* **3. La transparence et la vérifiabilité :**
+  Dans une blockchain publique, n'importe qui peut consulter l'historique complet des blocs depuis le tout premier bloc (appelé le **Genesis Block**) et vérifier mathématiquement qu'aucune donnée n'a été altérée.
+* **4. Le consensus (Se mettre d'accord) :**
+  Puisqu'il n'y a pas d'administrateur pour valider les nouvelles transactions, les ordinateurs du réseau utilisent des règles mathématiques (les *mécanismes de consensus*, comme le **Proof of Work** ou le **Proof of Stake**) pour s'assurer qu'un nouveau bloc est légitime avant de l'ajouter à la chaîne.
+
+---
