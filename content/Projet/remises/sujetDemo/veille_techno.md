@@ -18,7 +18,7 @@ Voici le premier prompt qu'on a envoyé :
 
 Voici la réponse que ChatGPT nous a générée :
 
-> [!info]
+> [!info]-
 > Si j'étais un élève qui ne connaît absolument rien à la blockchain ni à Rust, mais qui doit être capable de comprendre, développer et enseigner une blockchain en Rust dans 2 semaines, je ne chercherais pas à devenir un expert en blockchain ou en Rust.
 >
 > **1. Comprendre ce qu'est une blockchain.**

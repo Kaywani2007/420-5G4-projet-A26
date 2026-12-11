@@ -24,4 +24,18 @@ Pour éviter un tel problème, la population compte sur un intermédiaire qu'ils
 ## Solution Blockchain
 En 2008, une personne, sous le nom de Satoshi Nakamoto, invente le Bitcoin et la technologie qui l'accompagne, le Blockchain. L'idée est simple, au lieu qu'une seule banque garde le registre secret sur son serveur, des milliers d'ordinateurs à travers le monde possèdent exactement la même copie du registre et se mettent d'accord en temps réel sur chaque ligne ajoutée.
 
-## Qu'est-ce qu'une Blockchain concrètement?
+## Qu'est-ce qu'une Blockchain concrètement ?
+
+Une **blockchain** (ou *chaîne de blocs*) est un **registre numérique partagé, décentralisé et infalsifiable** qui permet d'enregistrer des informations (le plus souvent des transactions) sans avoir besoin d'une autorité centrale comme une banque, un gouvernement ou une entreprise.
+
+Dans un système informatique classique (centralisé), toutes les données sont stockées sur le serveur d'une seule organisation. Si ce serveur tombe en panne, est piraté ou décide de modifier une donnée, les utilisateurs n'ont aucun contrôle. La blockchain renverse ce modèle : **le registre appartient à tout le réseau et personne ne peut le modifier en secret.**
+
+---
+
+### L'analogie du cahier comptable public
+
+Pour bien visualiser son fonctionnement, imagine un **grand cahier comptable** dont des milliers d'ordinateurs à travers le monde possèdent exactement la même photocopie :
+
+1. **Les blocs (les pages du cahier) :** Chaque fois que des utilisateurs font des transactions, on les note sur une nouvelle page. Une fois que la page est pleine et validée par le réseau, on la ferme définitivement. Cette page s'appelle un **bloc**.
+2. **La chaîne (le lien cryptographique) :** Avant de fermer la page, on calcule son empreinte numérique unique (appelée un **hash**). Lorsqu'on commence la page suivante, on écrit tout en haut l'empreinte de la page précédente. Toutes les pages sont ainsi reliées chronologiquement : c'est la **chaîne**.
+3. **Les nœuds (les participants du réseau) :** Chaque ordinateur connecté au réseau (appelé un **nœud**) conserve une copie complète du cahier et reçoit automatiquement chaque nouvelle page ajoutée.
