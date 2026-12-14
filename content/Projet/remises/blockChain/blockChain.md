@@ -54,3 +54,38 @@ Pour bien visualiser son fonctionnement, imagine un **grand cahier comptable** d
   Puisqu'il n'y a pas d'administrateur pour valider les nouvelles transactions, les ordinateurs du réseau utilisent des règles mathématiques (les *mécanismes de consensus*, comme le **Proof of Work** ou le **Proof of Stake**) pour s'assurer qu'un nouveau bloc est légitime avant de l'ajouter à la chaîne.
 
 ---
+
+## Centralisé, décentralisé ou distribué : c'est quoi la différence ?
+
+On entend souvent que la blockchain est **décentralisée et distribuée**. Pour faire simple :
+
+| Type de réseau | Comment ça marche ? | Exemple |
+| :--- | :--- | :--- |
+| **Centralisé** | Un seul serveur contrôle tout et prend toutes les décisions. | Une banque, Instagram. |
+| **Décentralisé** | Il n'y a pas de serveur unique : plusieurs serveurs se partagent le contrôle. | Plusieurs serveurs indépendants. |
+| **Distribué (P2P)** | Tous les ordinateurs (**nœuds**) sont égaux et ont une copie complète des données. | Bitcoin, BitTorrent. |
+
+La blockchain combine les deux : **personne n'est le chef** (décentralisé) et **tout le monde a une copie du registre** (distribué).
+
+## Qu'est-ce qu'il y a exactement dans un bloc ?
+
+Si on ouvre une << page >> d'un cahier (un bloc), on retrouve toujours les mêmes informations :
+
+* **Index :** Le numéro du bloc (`0` pour le tout premier, appelé le **Genesis Block**).
+* **Timestamp :** La date et l'heure exactes où le bloc a été créé.
+* **Transactions :** La liste des échanges (ex. *Alice envoie 20 $ à Bob*).
+* **Nonce :** Un nombre aléatoire utilisé pour le minage.
+* **Previous Hash :** L'empreinte numérique du bloc juste avant lui (c'est ce qui attache les blocs ensemble).
+* **Hash :** L'empreinte numérique unique de *ce* bloc.
+
+### Le hachage SHA-256 en bref
+
+Le **SHA-256** est l'outil mathématique qui crée l'empreinte d'un bloc (une suite de 64 lettres et chiffres). 
+La règle d'or : **si tu changes une seule lettre ou un seul chiffre dans le bloc, le hash change au complet.**
+
+> [!info]
+> **exemple d'une tentative de triche:**
+> * **Transaction originale :**`"Alice envoie 20$"` -> `8f45g67...`
+> * **Si un pirate modifie le fichier :**`"Alice envoie 21$"` -> `3c98b12...`
+>
+> C'est pour ça qu'on ne peut pas tricher : modifier un ancien montant casse immédiatement le lien avec le bloc suivant.
