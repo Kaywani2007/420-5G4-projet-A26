@@ -89,3 +89,19 @@ La règle d'or : **si tu changes une seule lettre ou un seul chiffre dans le blo
 > * **Si un pirate modifie le fichier :**`"Alice envoie 21$"` -> `3c98b12...`
 >
 > C'est pour ça qu'on ne peut pas tricher : modifier un ancien montant casse immédiatement le lien avec le bloc suivant.
+
+## Comment le réseau se met-il d'accord ? (Le consensus)
+
+Puisqu'il n'y a pas de banque pour vérifier les transactions, les ordinateurs du réseau utilisent des règles communes pour valider les nouveaux blocs :
+
+* **Proof of Work (Preuve de travail) :** Utilisé par **Bitcoin**. Les ordinateurs (les *mineurs*) font une course de calculs mathématiques pour trouver le bon *Nonce* et valider le bloc. C'est ultra sécurisé, mais ça consomme beaucoup d'électricité et c'est lent (environ 10 minutes par bloc).
+* **Proof of Stake (Preuve d'enjeu) :** Utilisé par **Ethereum** et **Solana**. Plus besoin de gros calculs : des participants (les *validateurs*) bloquent une somme d'argent en garantie. Le réseau en choisit un au hasard pour valider le bloc. S'il triche, il perd son argent. Ça consomme **99,9 % moins d'énergie** et c'est beaucoup plus rapide.
+
+## Clé publique et clé privée (Comment prouver que c'est toi ?)
+
+Sur une blockchain, il n'y a pas de « nom d'utilisateur + mot de passe ». À la place, tu as deux clés :
+
+1. **La clé publique (ton adresse) :** C'est comme ton adresse courriel pour recevoir un virement Interac. Tu peux la donner à tout le monde pour recevoir de l'argent.
+2. **La clé privée (ta signature secrète) :** C'est un code secret que toi seul connais. Quand tu envoies 20 $, tu **signes** la transaction avec ta clé privée. Le réseau utilise ta clé publique pour vérifier que la signature est vraie, sans jamais voir ton code secret.
+> [!info]
+> Si tu perds ta clé privée, personne ne peut réinitialiser ton mot de passe: tu viens de perdre tes fonds pour toujours
