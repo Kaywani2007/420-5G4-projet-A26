@@ -3,15 +3,15 @@ title = "Atelier"
 weight = 3
 +++
 
-Cette partie est dediee a l'atelier.Celle-ci nous permettra de consolider les connaissances que vous venez apprendre en creant un mini block chain.
+Cette partie est dédiée à l’atelier. Celle-ci nous permettra de consolider les connaissances que vous venez d’acquérir en créant une mini-blockchain.
 
 # 1 - Reproduire l'architecture
 
-![Architecture](images/architecture.png)
+![Architecture](../images/architecture.png)
 
 # 2 - Creer la classe transaction
 
-Donc avant de creer notre block chain il faut bien que nous ayant des donnes a manipuler/transfer.Dans notre cas nous allons les appeller des transactions.Pourquoi?
+Donc, avant de créer notre blockchain, il faut bien que nous ayons des données à manipuler et à transférer. Dans notre cas, nous allons les appeler des transactions. Pourquoi ?
 
 ```python
 class Transaction: 
@@ -27,7 +27,7 @@ class Transaction:
 ```
 
 # 3 - Creer la classe bloc 
-Maintenant que nous avant des donnees a manipuler il faut les stocker.C'est pour cela que nous allons ajouter la classe bloc qui nou permet d'avoir plusieurs transactions.
+Maintenant que nous avons des données à manipuler, il faut les stocker. C’est pour cela que nous allons ajouter la classe Bloc, qui nous permettra de stocker plusieurs transactions.
 
 ```python
 import hashlib
@@ -36,7 +36,7 @@ class Block:
     def __init__(self,ancien_hash,list_transactions):
         self.ancien_hash = ancien_hash
         self.list_transactions = list_transactions
-        self.block_hash = self.calulerHash()
+        self.block_hash = self.calculerHash()
 
     def calculerHash(self):
         temp = ""
@@ -45,13 +45,21 @@ class Block:
 
         block_data = temp + "-" + self.ancien_hash
         return hashlib.sha256(block_data.encode()).hexdigest()
+
+    def getAncienHash(self):
+        return self.ancien_hash
+
+    def getHash(self):
+        return self.block_hash
+
+    def setTransaction(self,transaction):
+        self.list_transactions.append(transaction)
 ```
-Mainteant que nous avons un block contenant un hashage et des transactions, il faut
-creer une classe qui va elle meme contenir tous ces blocks.PS: comme une linkedList!
+Maintenant que nous avons un bloc contenant un hachage et des transactions, il faut créer une classe qui va elle-même contenir tous ces blocs.PS: comme une liste chaînée (LinkedList) !
 
 ```python
-from block import Block
-from transaction import Transaction
+from modeles.block import Block
+from modeles.transaction import Transaction
 
 class BlockChain:
     def __init__(self):
@@ -66,7 +74,7 @@ class BlockChain:
         self.ancien_block = genesis
 
     def ajouterBlock(self,transactions):
-        block = Block(self.ancien_block.block_hash,transactions)
+        block = Block(self.ancien_block.getHash(),transactions)
         self.blocks.append(block)
         self.ancien_block = block
 
@@ -76,8 +84,8 @@ class BlockChain:
 
 
         genesis = self.blocks[0]
-        if(genesis.block_hash != genesis.calculerHash() 
-        or genesis.ancien_hash != "0000"):
+        if(genesis.getHash() != genesis.calculerHash() 
+        or genesis.getAncienHash() != "0000"):
             intact = False
 
         if(taille_block_chain !=1):
@@ -85,22 +93,28 @@ class BlockChain:
             for b in range(1,taille_block_chain):
                 blockActuelle = self.blocks[b]
 
-                if(blockActuelle.block_hash != blockActuelle.calculerHash()
-                or blockActuelle.ancien_hash != self.blocks[b-1].block_hash):
+                if(blockActuelle.getHash() != blockActuelle.calculerHash()
+                or blockActuelle.getAncienHash() != self.blocks[b-1].getHash()):
                     intact = False
 
         return intact
 
     def modifierBlock(self):
         transaction = Transaction("Kaywan","Anis","10000000000$")
-        self.ancien_block.list_transactions.append(transaction)
+        self.ancien_block.setTransaction(transaction)
+
+    def getBlocks(self):
+        return self.blocks
 ```
 
 # 4 - Ajouter des verifications 
 
-Bravo on vient de creer notre premiere blockchain.Il ne reste plus qu'a tester nos methode pour voir si tout fonctionne.
+Bravo ! On vient de créer notre première blockchain. Il ne reste plus qu’à tester nos méthodes pour voir si tout fonctionne.
 
 ```python
+from modeles.blockchain import BlockChain
+from modeles.transaction import Transaction
+
 if __name__ == "__main__":
     desJardins = BlockChain()
     print(desJardins.verifierHash())
@@ -112,4 +126,13 @@ if __name__ == "__main__":
 
     desJardins.modifierBlock()
     print(desJardins.verifierHash())
+
+    t3 = Transaction("test","hash","0$")
+    print(desJardins.getBlocks()[0].calculerHash())
+    print(desJardins.getBlocks()[0].calculerHash())
+    desJardins.getBlocks()[0].setTransaction(t3)
+    print(desJardins.getBlocks()[0].calculerHash())
+    print(desJardins.getBlocks()[0].calculerHash())
 ```
+
+Comme on le voit dans nos tests, la blockchain reste valide jusqu’à ce que nous la modifiions. De plus, si on modifie une transaction dans un bloc, on remarque que son hachage change. Il est également intéressant de remarquer que le hachage reste toujours le même, à moins que nous modifiions un bloc.
