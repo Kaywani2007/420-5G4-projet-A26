@@ -105,3 +105,20 @@ Sur une blockchain, il n'y a pas de « nom d'utilisateur + mot de passe ». À l
 2. **La clé privée (ta signature secrète) :** C'est un code secret que toi seul connais. Quand tu envoies 20 $, tu **signes** la transaction avec ta clé privée. Le réseau utilise ta clé publique pour vérifier que la signature est vraie, sans jamais voir ton code secret.
 > [!info]
 > Si tu perds ta clé privée, personne ne peut réinitialiser ton mot de passe: tu viens de perdre tes fonds pour toujours
+
+## Les 4 types de blockchains
+
+| Type | Qui peut participer ? | Exemple |
+| :--- | :--- | :--- |
+| **Publique** | Tout le monde peut lire, envoyer des transactions et valider des blocs. | Bitcoin, Ethereum. |
+| **Privée** | Uniquement sur invitation, contrôlée par une seule entreprise. | Gestion interne d'une compagnie. |
+| **Hybrid** | Mélange du publique et privé. Une entreprise contrôle qui peut ajouter des blocs, mais une partie des données restent publique pour faire la vérification | Registre publique |
+| **Consortium** | Partagée entre plusieurs entreprises partenaires. | Échanges entre plusieurs banques. |
+
+## Les limites de la blockchain
+
+La blockchain n'est pas parfaite et ne doit pas remplacer les bases de données normales (comme MySQL ou MongoDB) parce que :
+
+* **C'est plus lent :** Faire valider une information par des milliers d'ordinateurs prend beaucoup plus de temps qu'un seul serveur.
+* **Impossible d'annuler :** Si tu te trompes d'adresse en envoyant de l'argent, aucune banque ne peut annuler l'opération.
+* **Ça prend beaucoup de place :** Comme on ne supprime jamais rien, la taille du fichier augmente sans arrêt (plusieurs centaines de gigaoctets).
