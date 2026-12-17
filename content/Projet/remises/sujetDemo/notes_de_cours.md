@@ -106,6 +106,25 @@ Sur une blockchain, il n'y a pas de « nom d'utilisateur + mot de passe ». À l
 > [!info]
 > Si tu perds ta clé privée, personne ne peut réinitialiser ton mot de passe: tu viens de perdre tes fonds pour toujours
 
+### La différence entre le hashage et les clé public/privé
+
+| Outil | Question qu'il répond ? | Ce qu'il empêche |
+| :--- | :--- | :--- |
+| SHA-256 | Est-ce que les données du bloc ont été modifiées ? | Un pirate qui change le passé dans un bloc |
+| Clé privé/public | Est-ce que c'est vraiment le propriétaire qui envoie l'argent ? | Un pirate qui crée une nouvelle transaction au nom de quelqu'un d'autre |
+
+## Concept important à savoir: La transaction
+Maintenant, il est important de savoir comment une transaction fonctionne dans une blockchain.
+Dans le cas où personne A veut envoyer de l'argent à personne B. Voici comment sa se passerait:
+1. **Personne A prépare l'envoi :** A met l'adresse publique de B et écrit 20$
+2. **A signe :** A utilise sa clé privé pour prouver que c'est vraiment elle.
+3. **Le réseau vérifie :** Les autres ordinateurs regardent si la signature est bonne et si A a assez d'argent
+4. **On met ça dans un bloc :** Si tout est correct, la transaction va dans un nouveau bloc validé par le réseau
+5. **Complétion :** Le bloc est lié à l'ancien avec son hash SHA-256 et copiez chez tout le monde. B reçoit finalement son argent
+
+> [!info]
+> **Double dépense :** Si A envoie a personne B et C avec des fonds insuffisants, le réseau accepte la première transaction mais pas la deuxième à cause de la manque de fonds 
+
 ## Les 4 types de blockchains
 
 | Type | Qui peut participer ? | Exemple |
