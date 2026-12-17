@@ -97,6 +97,9 @@ Puisqu'il n'y a pas de banque pour vérifier les transactions, les ordinateurs d
 * **Proof of Work (Preuve de travail) :** Utilisé par **Bitcoin**. Les ordinateurs (les *mineurs*) font une course de calculs mathématiques pour trouver le bon *Nonce* et valider le bloc. C'est ultra sécurisé, mais ça consomme beaucoup d'électricité et c'est lent (environ 10 minutes par bloc).
 * **Proof of Stake (Preuve d'enjeu) :** Utilisé par **Ethereum** et **Solana**. Plus besoin de gros calculs : des participants (les *validateurs*) bloquent une somme d'argent en garantie. Le réseau en choisit un au hasard pour valider le bloc. S'il triche, il perd son argent. Ça consomme **99,9 % moins d'énergie** et c'est beaucoup plus rapide.
 
+>[!info] 
+>il est important de savoir qu'il existe d'autre mécanisme de consensus, comme le **Delegated Pos**, **Round Robin**, **Proof of Authority**, **Proof of Elapsed Time**. Cependant, aborder ces sujets risquerait de rendre le cours trop large pour aucune raison, puisque ces moyens sont utiliser plus rarement
+
 ## Clé publique et clé privée (Comment prouver que c'est toi ?)
 
 Sur une blockchain, il n'y a pas de « nom d'utilisateur + mot de passe ». À la place, tu as deux clés :
@@ -105,6 +108,15 @@ Sur une blockchain, il n'y a pas de « nom d'utilisateur + mot de passe ». À l
 2. **La clé privée (ta signature secrète) :** C'est un code secret que toi seul connais. Quand tu envoies 20 $, tu **signes** la transaction avec ta clé privée. Le réseau utilise ta clé publique pour vérifier que la signature est vraie, sans jamais voir ton code secret.
 > [!info]
 > Si tu perds ta clé privée, personne ne peut réinitialiser ton mot de passe: tu viens de perdre tes fonds pour toujours
+
+## Le portefeuille 
+Sur certains réseaux blockchain, surtout les blockchains publique qui sont permissionless, aucun administrateur gère les comptes. c'est donc pour cela que les uilisateurs doivent gérer leurs propres clé privé.
+
+Pour le faire, on le passe générallement a un logiciel appeler un **wallet** pour les conserver de façon sécurisée.
+
+il sert générallement a :
+1. **Stocker** : les clé privé/public et les addresse associé
+2. **Calculer**: le nombre total d'asset qu'un utilisateur a
 
 ### La différence entre le hashage et les clé public/privé
 
@@ -157,3 +169,8 @@ En résumé:
 | **SHA-256** | l'empreinte unique d'un bloc |
 | **Nonce** |Chiffre testé pendant le minage pour trouver un bon hash |
 | **Consensus** | Les règle qui permettent au réseau de s'entendre |
+
+## Source
+1. https://blockchain.mit.edu/how-blockchain-works/
+2. https://www.youtube.com/watch?v=_160oMzblY8
+3. https://csrc.nist.gov/pubs/ir/8202/final
