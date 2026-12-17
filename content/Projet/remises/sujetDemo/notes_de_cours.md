@@ -141,3 +141,19 @@ La blockchain n'est pas parfaite et ne doit pas remplacer les bases de données 
 * **C'est plus lent :** Faire valider une information par des milliers d'ordinateurs prend beaucoup plus de temps qu'un seul serveur.
 * **Impossible d'annuler :** Si tu te trompes d'adresse en envoyant de l'argent, aucune banque ne peut annuler l'opération.
 * **Ça prend beaucoup de place :** Comme on ne supprime jamais rien, la taille du fichier augmente sans arrêt (plusieurs centaines de gigaoctets).
+
+En résumé:
+| Critère | Base de données classique | Blockchain |
+| :--- | :--- | :--- |
+| **Contrôle** | Une seule entreprise | Plusieurs ordinateurs |
+| **Vitesse** | Très rapide | Plus lente |
+| **Modification** | Facile (on peut corriger ou effacer) | Très difficile (on garde tout l’historique) |
+| **Bon pour...** | Un site web, un jeu, un magasin | Des groupes qui ne se font pas confiance |
+
+## Petit lexique pour l'atelier
+| Mot | Ça veut dire quoi ? |
+| :--- | :--- |
+| **Genesis Block** | Le premier bloc de la chaine |
+| **SHA-256** | l'empreinte unique d'un bloc |
+| **Nonce** |Chiffre testé pendant le minage pour trouver un bon hash |
+| **Consensus** | Les règle qui permettent au réseau de s'entendre |
