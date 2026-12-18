@@ -138,10 +138,11 @@ if __name__ == "__main__":
 Comme on le voit dans nos tests, la blockchain reste valide jusqu’à ce que nous la modifiions. De plus, si on modifie une transaction dans un bloc, on remarque que son hachage change. Il est également intéressant de remarquer que le hachage reste toujours le même, à moins que nous modifiions un bloc.
 
 # 5 - Ajouter le minage (Proof of Work)
-Maintenant un bloc est accepté dès qu'il est crée. Quelque peut modifier un ancien bloc et recalculer son hashage facilement. Pour rendre cela plus difficile, on ajoutera notre **casse-tête** qui testera plusieurs valeurs de notre nonce jusqu'à ce que notre jash commence par **0000**
+Maintenant un bloc est accepté dès qu'il est crée. Quelque peut modifier un ancien bloc et recalculer son hashage facilement. Pour rendre cela plus difficile ou plutot plus couteuse en temps, on ajoutera notre **casse-tête** qui testera plusieurs valeurs de notre nonce jusqu'à ce que notre jash commence par **0000**
 
 ### 1. Mettre à jour notre class block
 ajoute **self.nonce = 0** dans le init avant le calcul de hash.
+* Le nonce est le seul chiffre qu'on a le droit de modifier pendant le minage. Puisque les transactions et le hash du bloc précédent ne doivent pas changer, c'est ceci qui va nous permettre de tester des combinaisons jusqu'à ce qu'on trouve le bon hash
 
 Ajoute ensuite la fonction **minerBlock** qui elle trouve si le bloc contient le bon hashage, sinon il recommance jusqu'à ce qu'il le trouve:
 ```python
@@ -151,8 +152,13 @@ def minerBlock(self, difficulte):
         self.nonce += 1
         self.block_hash = self.calculerHash()
 ```
+* cible va valoir 0 * la difficulté(ex. si la difficulté vaut 2, la cible serait "00").
+* notre boucle s'assure qu'on commence avec la même valeur que notre cible
+* l'incrémentation du nonce assure la modification de l'entrée pour notre prochain hash
+* finalement, on recalcule l'hash avec ce nouveau **nonce**
+---
 
-finalement, ajoute remplace dans la fonction calculerHash(), remplace:
+finalement, dans la fonction calculerHash(), remplace:
 ```python
 block_data = temp + "-" + self.ancien_hash
 ```
@@ -160,12 +166,31 @@ par:
 ```python
 block_data = temp + "-" + self.ancien_hash + "-" + str(self.nonce)
 ```
+il faut faire cela puisqu'on toujours le même resultat si on lui donne le même entrée. Alors, sans self.nonce dans le block_data, même si la boucle incrémente nonce a chaque tour, le hash ne changerait jamais et notre programme serait coincé dans une boucle infini
 
 ### 2. lancer le minage dans la class blockchain
-ajoute une ligne qui va servir a miner chaque nouveau bloc avec une difficulté de **4**. Met ceci directement en-dessous de la création de bloc dans ajouterBlock
+ajoute une ligne qui va servir a miner chaque nouveau bloc avec une difficulté de **4**. Met ceci directement en-dessous de la création de bloc dans ajouterBlock, avant l'ajout du block dans la liste
 ```python
 block.minerBlock(4)
 ```
+On fait cela pour s'assurer qu'il est valide, trouver son hash miné avant de l'ajouter et de mettre à jour l'ancien block, sinon le prochain block pointera vers un hash temporaire non miné
+
+---
+
+ensuite, il est nécessaire de remplacer:
+```python
+if(blockActuelle.getHash() != blockActuelle.calculerHash()
+                or blockActuelle.getAncienHash() != self.blocks[b-1].getHash()):
+                    intact = False
+```
+par 
+```python
+                if (not blockActuelle.getHash().startswith("0000")
+                    or blockActuelle.getHash() != blockActuelle.calculerHash()
+                    or blockActuelle.getAncienHash() != self.blocks[b-1].getHash()):
+                        intact = False
+```
+il faut faire cette vérification puisque sinon, quelqu'un pourrait modifier le dernier bloc et recalculer son hash sans faire de minage. Dans ce cas, le hash ne commencrait plus avec **0000** mais retournerait vrai quand meme
 
 ### 3. tester le résultat
 Dans ton main, affiche le nonce trouvé et le hash du dernier bloc
@@ -181,3 +206,8 @@ après la modification du bloc, met:
 ```python
 print("Chaine valide après modification?", desJardins.verifierHash())
 ```
+
+Tu devrais voir un gran nombre pour le nonce, un hash qui commence par **0000** et true pour la validité de la chaine qui, lorsqu'on la modifie, devient false.
+
+>[!info]
+>Pour explorer un peu, met 5 à la place de 4 pour le niveau de difficulté et regarde ce qu'il y a de différent
