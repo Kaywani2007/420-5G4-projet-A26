@@ -136,3 +136,48 @@ if __name__ == "__main__":
 ```
 
 Comme on le voit dans nos tests, la blockchain reste valide jusqu’à ce que nous la modifiions. De plus, si on modifie une transaction dans un bloc, on remarque que son hachage change. Il est également intéressant de remarquer que le hachage reste toujours le même, à moins que nous modifiions un bloc.
+
+# 5 - Ajouter le minage (Proof of Work)
+Maintenant un bloc est accepté dès qu'il est crée. Quelque peut modifier un ancien bloc et recalculer son hashage facilement. Pour rendre cela plus difficile, on ajoutera notre **casse-tête** qui testera plusieurs valeurs de notre nonce jusqu'à ce que notre jash commence par **0000**
+
+### 1. Mettre à jour notre class block
+ajoute **self.nonce = 0** dans le init avant le calcul de hash.
+
+Ajoute ensuite la fonction **minerBlock** qui elle trouve si le bloc contient le bon hashage, sinon il recommance jusqu'à ce qu'il le trouve:
+```python
+def minerBlock(self, difficulte):
+    cible = "0" * difficulte
+    while not self.block_hash.startswith(cible):
+        self.nonce += 1
+        self.block_hash = self.calculerHash()
+```
+
+finalement, ajoute remplace dans la fonction calculerHash(), remplace:
+```python
+block_data = temp + "-" + self.ancien_hash
+```
+par:
+```python
+block_data = temp + "-" + self.ancien_hash + "-" + str(self.nonce)
+```
+
+### 2. lancer le minage dans la class blockchain
+ajoute une ligne qui va servir a miner chaque nouveau bloc avec une difficulté de **4**. Met ceci directement en-dessous de la création de bloc dans ajouterBlock
+```python
+block.minerBlock(4)
+```
+
+### 3. tester le résultat
+Dans ton main, affiche le nonce trouvé et le hash du dernier bloc
+```python
+dernier_bloc = desjardins.getBlocks()[-1]
+print("Nonce trouvé :" dernier_bloc.nonce)
+print("hash miné :" dernier_bloc.getHash())
+print("Chaine Valide ?" desJardins.verifierHash())
+print("Chaine valide avant modification?", desJardins.verifierHash())
+```
+
+après la modification du bloc, met:
+```python
+print("Chaine valide après modification?", desJardins.verifierHash())
+```
