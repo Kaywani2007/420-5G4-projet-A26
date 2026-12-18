@@ -195,10 +195,10 @@ il faut faire cette vérification puisque sinon, quelqu'un pourrait modifier le 
 ### 3. tester le résultat
 Dans ton main, affiche le nonce trouvé et le hash du dernier bloc
 ```python
-dernier_bloc = desjardins.getBlocks()[-1]
-print("Nonce trouvé :" dernier_bloc.nonce)
-print("hash miné :" dernier_bloc.getHash())
-print("Chaine Valide ?" desJardins.verifierHash())
+dernier_bloc = desJardins.getBlocks()[-1]
+print("Nonce trouvé :" , dernier_bloc.nonce)
+print("hash miné :" , dernier_bloc.getHash())
+print("Chaine Valide ?" , desJardins.verifierHash())
 print("Chaine valide avant modification?", desJardins.verifierHash())
 ```
 
