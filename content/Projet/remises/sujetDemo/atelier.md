@@ -211,3 +211,31 @@ Tu devrais voir un gran nombre pour le nonce, un hash qui commence par **0000** 
 
 >[!info]
 >Pour explorer un peu, met 5 à la place de 4 pour le niveau de difficulté et regarde ce qu'il y a de différent
+
+# 6 creation de la classe Wallet
+Mainteant il ne reste plus qu'a creer des cle public et privee afin d'etre sur que c'est la bonne personne qui a access a la transaction.Ce code genere une cle privee et publicd
+
+```python
+from OpenSSL import crypto
+
+class Wallet:
+
+    def __init__(self):
+        pk = crypto.PKey()
+        pk.generate_key(crypto.TYPE_RSA,2048)
+
+        self.cle_prive = crypto.dump_privatekey(crypto.FILETYPE_PEM,pk)
+        self.cle_public = crypto.dump_publickey(crypto.FILETYPE_PEM,pk)
+```
+
+Ensuite, nous allons verifier que deux wallet different on bien des cle differents
+
+```python
+w1 = Wallet()
+w2 = Wallet()
+
+print(w1.cle_prive)
+print(w1.cle_public)
+
+print(w2.cle_prive)print(w2.cle_public)
+```
