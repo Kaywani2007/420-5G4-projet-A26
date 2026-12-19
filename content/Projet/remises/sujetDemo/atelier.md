@@ -9,7 +9,20 @@ Cette partie est dédiée à l’atelier. Celle-ci nous permettra de consolider 
 
 ![Architecture](../images/architecture.png)
 
-# 2 - Creer la classe transaction
+Le fichier `requirements.txt` doit contenir les bibliothèques suivantes :
+
+```txt
+pyOpenSSL
+cryptography
+```
+
+Ensuite, il suffit d’exécuter la commande suivante à la racine du projet pour installer les dépendances :
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+# 2 - Créer la classe Transaction
 
 Donc, avant de créer notre blockchain, il faut bien que nous ayons des données à manipuler et à transférer. Dans notre cas, nous allons les appeler des transactions. Pourquoi ?
 
@@ -23,10 +36,10 @@ class Transaction:
         self.montant = montant
 
     def toString(self):
-        return self.receveur + " a envoiee " + self.montant + " a " + self.envoyeur
+        return self.envoyeur + " a envoiee " + self.montant + " a " + self.receveur
 ```
 
-# 3 - Creer la classe bloc 
+# 3 - Créer la classe Block
 Maintenant que nous avons des données à manipuler, il faut les stocker. C’est pour cela que nous allons ajouter la classe Bloc, qui nous permettra de stocker plusieurs transactions.
 
 ```python
@@ -107,7 +120,7 @@ class BlockChain:
         return self.blocks
 ```
 
-# 4 - Ajouter des verifications 
+# 4 - Ajouter des vérifications
 
 Bravo ! On vient de créer notre première blockchain. Il ne reste plus qu’à tester nos méthodes pour voir si tout fonctionne.
 
@@ -213,7 +226,7 @@ Tu devrais voir un gran nombre pour le nonce, un hash qui commence par **0000** 
 >Pour explorer un peu, met 5 à la place de 4 pour le niveau de difficulté et regarde ce qu'il y a de différent
 
 # 6 creation de la classe Wallet
-Mainteant il ne reste plus qu'a creer des cle public et privee afin d'etre sur que c'est la bonne personne qui a access a la transaction.Ce code genere une cle privee et publicd
+Maintenant, il ne reste plus qu’à créer des clés publiques et privées afin de vérifier que les transactions sont bien autorisées par leur expéditeur. Ce code génère une clé privée et une clé publique.
 
 ```python
 from OpenSSL import crypto
@@ -228,7 +241,7 @@ class Wallet:
         self.cle_public = crypto.dump_publickey(crypto.FILETYPE_PEM,pk)
 ```
 
-Ensuite, nous allons verifier que deux wallet different on bien des cle differents
+Ensuite, nous allons vérifier que deux Wallets différents ont bien des clés différentes.
 
 ```python
 w1 = Wallet()
@@ -237,5 +250,328 @@ w2 = Wallet()
 print(w1.cle_prive)
 print(w1.cle_public)
 
-print(w2.cle_prive)print(w2.cle_public)
+print(w2.cle_prive)
+print(w2.cle_public)
+```
+Il faut modifier la classe Transaction pour ajouter les clés publiques du receveur et de l’envoyeur. Ces clés permettront d’identifier les deux participants à la transaction.
+
+Nous allons également ajouter trois nouvelles méthodes : une pour sérialiser les données de la transaction, une pour signer la transaction à l’aide de la clé privée de l’envoyeur et une dernière pour vérifier la signature à l’aide de sa clé publique.
+
+Ainsi, si une personne tente de modifier le montant ou le destinataire d’une transaction après sa signature, celle-ci deviendra invalide et la modification pourra être détectée.
+
+```python
+import json
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.exceptions import InvalidSignature, UnsupportedAlgorithm
+
+
+class Transaction:
+
+    def __init__(self, receveur, envoyeur, montant,
+                 cle_publique_receveur, cle_publique_envoyeur):
+
+        self.receveur = receveur
+        self.envoyeur = envoyeur
+        self.montant = montant
+
+        self.cle_publique_receveur = cle_publique_receveur
+        self.cle_publique_envoyeur = cle_publique_envoyeur
+
+        self.signature = None
+
+    def toString(self):
+
+        return f"{self.envoyeur} a envoyé {self.montant} à {self.receveur}"
+
+    def serialiserTransaction(self):
+
+        donnees = {
+            "receveur": self.receveur,
+            "envoyeur": self.envoyeur,
+            "montant": self.montant,
+            "cle_publique_receveur": self.cle_publique_receveur.decode("utf-8"),
+            "cle_publique_envoyeur": self.cle_publique_envoyeur.decode("utf-8")
+        }
+
+        return json.dumps(donnees, sort_keys=True).encode("utf-8")
+
+    def signerTransaction(self, cle_privee):
+
+        cle = serialization.load_pem_private_key(
+            cle_privee,
+            password=None
+        )
+
+        self.signature = cle.sign(
+            self.serialiserTransaction(),
+            padding.PSS(
+                mgf=padding.MGF1(hashes.SHA256()),
+                salt_length=padding.PSS.MAX_LENGTH
+            ),
+            hashes.SHA256()
+        )
+
+    def verifierSignature(self):
+
+        if self.signature is None:
+            return False
+
+        try:
+
+            cle = serialization.load_pem_public_key(
+                self.cle_publique_envoyeur
+            )
+
+            if not isinstance(cle, rsa.RSAPublicKey):
+                return False
+
+            cle.verify(
+                self.signature,
+                self.serialiserTransaction(),
+                padding.PSS(
+                    mgf=padding.MGF1(hashes.SHA256()),
+                    salt_length=padding.PSS.MAX_LENGTH
+                ),
+                hashes.SHA256()
+            )
+
+            return True
+
+        except (InvalidSignature, UnsupportedAlgorithm,
+                ValueError, TypeError, AttributeError):
+
+            return False
+```
+
+Il faut ensuite ajuster toutes nos classes avec cette nouvelle fonctionnalité :
+
+# La classe Block
+
+```python
+import hashlib
+import json
+
+
+class Block:
+
+    def __init__(self, ancien_hash, list_transactions):
+
+        self.ancien_hash = ancien_hash
+        self.list_transactions = list(list_transactions)
+        self.nonce = 0
+        self.block_hash = self.calculerHash()
+
+    def calculerHash(self):
+
+        transactions = []
+
+        for t in self.list_transactions:
+
+            donnees = json.loads(t.serialiserTransaction())
+
+            donnees["signature"] = (
+                t.signature.hex()
+                if t.signature is not None
+                else None
+            )
+
+            transactions.append(donnees)
+
+        block_data = {
+            "ancien_hash": self.ancien_hash,
+            "nonce": self.nonce,
+            "transactions": transactions
+        }
+
+        donnees_bytes = json.dumps(
+            block_data,
+            sort_keys=True
+        ).encode("utf-8")
+
+        return hashlib.sha256(donnees_bytes).hexdigest()
+
+    def minerBlock(self, difficulte):
+
+        if not isinstance(difficulte, int) or not 0 <= difficulte <= 64:
+            raise ValueError("Difficulté invalide")
+
+        cible = "0" * difficulte
+
+        self.block_hash = self.calculerHash()
+
+        while not self.block_hash.startswith(cible):
+
+            self.nonce += 1
+            self.block_hash = self.calculerHash()
+
+    def getAncienHash(self):
+
+        return self.ancien_hash
+
+    def getHash(self):
+
+        return self.block_hash
+
+    def setTransaction(self, transaction):
+
+        self.list_transactions.append(transaction)
+```
+
+# La classe BlockChain 
+
+```python
+from modeles.block import Block
+
+
+class BlockChain:
+
+    def __init__(self):
+
+        self.blocks = []
+        self.ancien_block = None
+        self.difficulte = 4
+
+        self.creerGenesis()
+
+    def creerGenesis(self):
+
+        genesis = Block("0000", [])
+
+        self.blocks.append(genesis)
+        self.ancien_block = genesis
+
+    def ajouterBlock(self, transactions):
+
+        if not self.verifierHash():
+            return False
+
+        transactions = list(transactions)
+
+        for transaction in transactions:
+
+            if not transaction.verifierSignature():
+                return False
+
+        block = Block(
+            self.ancien_block.getHash(),
+            transactions
+        )
+
+        block.minerBlock(self.difficulte)
+
+        self.blocks.append(block)
+        self.ancien_block = block
+
+        return True
+
+    def verifierHash(self):
+
+        if not self.blocks:
+            return False
+
+        genesis = self.blocks[0]
+
+        try:
+
+            if (
+                genesis.getAncienHash() != "0000"
+                or genesis.list_transactions
+                or genesis.getHash() != genesis.calculerHash()
+            ):
+                return False
+
+            for i in range(1, len(self.blocks)):
+
+                block = self.blocks[i]
+                precedent = self.blocks[i - 1]
+
+                for transaction in block.list_transactions:
+
+                    if not transaction.verifierSignature():
+                        return False
+
+                if (
+                    not block.getHash().startswith("0" * self.difficulte)
+                    or block.getHash() != block.calculerHash()
+                    or block.getAncienHash() != precedent.getHash()
+                ):
+                    return False
+
+        except (ValueError, TypeError, AttributeError):
+
+            return False
+
+        return True
+
+    def modifierBlock(self):
+
+        # Modification volontaire pour tester l'intégrité.
+
+        if self.ancien_block.list_transactions:
+
+            self.ancien_block.list_transactions[0].montant = "10000000000$"
+
+    def getBlocks(self):
+
+        return self.blocks
+```
+
+# Le fichier main.py pour les tests
+
+```python
+from modeles.blockchain import BlockChain
+from modeles.transaction import Transaction
+from modeles.wallet import Wallet
+
+
+if __name__ == "__main__":
+
+    desJardins = BlockChain()
+
+    anis = Wallet()
+    bob = Wallet()
+
+    print("Clés publiques différentes ?",
+          anis.cle_public != bob.cle_public)
+
+    t1 = Transaction(
+        "Bob",
+        "Anis",
+        "100$",
+        bob.cle_public,
+        anis.cle_public
+    )
+
+    t1.signerTransaction(anis.cle_prive)
+
+    print("Signature valide ?", t1.verifierSignature())
+    print("Transaction :", t1.toString())
+
+    print("Bloc ajouté ?", desJardins.ajouterBlock([t1]))
+
+    dernier_bloc = desJardins.getBlocks()[-1]
+
+    print("Nonce trouvé :", dernier_bloc.nonce)
+    print("Hash miné :", dernier_bloc.getHash())
+    print("Chaîne valide ?", desJardins.verifierHash())
+
+    t2 = Transaction(
+        "Anis",
+        "Bob",
+        "50$",
+        anis.cle_public,
+        bob.cle_public
+    )
+
+    print("Transaction non signée acceptée ?",
+          desJardins.ajouterBlock([t2]))
+
+    desJardins.modifierBlock()
+
+    print("Signature après modification ?",
+          t1.verifierSignature())
+
+    print("Chaîne valide après modification ?",
+          desJardins.verifierHash())
 ```
